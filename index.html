@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#155eef">
+  <meta name="description" content="Study Notes helps students turn their syllabus into clear study notes.">
+  <title>Study Notes</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs" type="module"></script>
+  <script src="https://unpkg.com/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">S</div>
+      <p class="eyebrow">LEARN SMARTER</p>
+      <h1>Study Notes</h1>
+      <p class="muted">Turn your syllabus into clear, useful study notes.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">Log in</button>
+        <button class="auth-tab" id="registerTab">Create account</button>
+      </div>
+      <form id="authForm">
+        <label id="nameWrap" class="hidden">Your name<input id="studentName" autocomplete="name" placeholder="Enter your name"></label>
+        <label>Email address<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+        <label>Password<input id="password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"></label>
+        <button class="primary full" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <p id="authMessage" class="form-message" aria-live="polite"></p>
+      <p class="tiny muted">Your account keeps your saved subjects and notes private.</p>
+    </div>
+  </div>
+
+  <div id="app" class="app hidden">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Study Notes home"><span class="brand-mark small">S</span><span>Study Notes</span></a>
+      <div class="top-actions"><span id="userLabel" class="user-label"></span><button id="logoutBtn" class="text-button">Log out</button></div>
+    </header>
+
+    <main class="main">
+      <section class="welcome">
+        <div>
+          <p class="eyebrow">YOUR PERSONAL STUDY SPACE</p>
+          <h1>Make learning <span>simpler.</span></h1>
+          <p class="muted">Organise your subjects and turn your syllabus into revision-ready notes.</p>
+        </div>
+        <div class="welcome-art" aria-hidden="true">✦</div>
+      </section>
+
+      <nav class="main-tabs" aria-label="Main navigation">
+        <button class="main-tab active" data-view="homeView">⌂ <span>Home</span></button>
+        <button class="main-tab" data-view="libraryView">▤ <span>Library</span></button>
+      </nav>
+
+      <section id="homeView" class="view">
+        <div class="section-heading">
+          <div><h2>Your subjects</h2><p class="muted">Create a subject to start making notes.</p></div>
+          <button id="addSubjectBtn" class="primary">＋ Add subject</button>
+        </div>
+        <div id="subjectsGrid" class="card-grid"></div>
+        <div id="emptySubjects" class="empty-state">
+          <div class="empty-icon">＋</div><h3>Your study space starts here</h3>
+          <p class="muted">Add your first subject, enter the book and syllabus, and generate notes.</p>
+          <button class="secondary" id="emptyAddBtn">Add your first subject</button>
+        </div>
+      </section>
+
+      <section id="libraryView" class="view hidden">
+        <div class="section-heading"><div><h2>My library</h2><p class="muted">All the notes you have saved.</p></div></div>
+        <div id="notesList" class="notes-list"></div>
+        <div id="emptyLibrary" class="empty-state">
+          <div class="empty-icon">▤</div><h3>No notes saved yet</h3><p class="muted">Generated notes will appear here.</p>
+        </div>
+      </section>
+    </main>
+    <footer>Study Notes <span>•</span> Your syllabus. Your notes. Your progress.</footer>
+  </div>
+
+  <div id="subjectModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card wide">
+      <button class="close-button" id="closeModal" aria-label="Close">×</button>
+      <div class="step-indicator"><span id="stepLabel">STEP 1 OF 2</span><span class="step-track"><i id="stepProgress"></i></span></div>
+      <div id="stepOne">
+        <p class="eyebrow">NEW STUDY SUBJECT</p><h2 id="modalTitle">Add a subject</h2>
+        <p class="muted">First, tell us which subject you are studying.</p>
+        <label>Subject name<input id="subjectName" placeholder="e.g. Science" maxlength="60"></label>
+        <div class="modal-actions"><button class="primary" id="toStepTwo">Next</button></div>
+      </div>
+      <div id="stepTwo" class="hidden">
+        <p class="eyebrow">YOUR STUDY MATERIAL</p><h2>Book and syllabus</h2>
+        <div class="form-grid">
+          <label>Book name<input id="bookName" placeholder="e.g. NCERT Science"></label>
+          <label>Your class
+            <select id="classLevel">
+              <option value="">Select class</option>
+              <option>Class 5</option><option>Class 6</option><option>Class 7</option><option>Class 8</option>
+              <option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option>
+              <option>Other</option>
+            </select>
+          </label>
+        </div>
+        <label>Syllabus<textarea id="syllabusText" rows="7" placeholder="Type or paste your chapter syllabus here..."></textarea></label>
+        <div class="upload-box">
+          <strong>Or add a file or photo</strong>
+          <p class="muted small-text">PDF, DOCX, TXT or an image. Text will be extracted in your browser before generation.</p>
+          <input id="syllabusFile" type="file" accept=".pdf,.docx,.txt,image/*">
+          <p id="fileStatus" class="tiny muted" aria-live="polite"></p>
+        </div>
+        <div class="modal-actions spread"><button class="secondary" id="backToOne">Back</button><button class="primary" id="generateBtn">Generate notes</button></div>
+        <p class="tiny muted">AI generation needs a secure backend setup. Do not put an AI API key in these website files.</p>
+      </div>
+      <p id="modalMessage" class="form-message" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div id="notesModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="notesTitle">
+    <div class="modal-card notes-card">
+      <button class="close-button" id="closeNotes" aria-label="Close">×</button>
+      <p class="eyebrow">YOUR STUDY NOTES</p><h2 id="notesTitle">Notes</h2>
+      <div id="notesContent" class="notes-content"></div>
+      <div class="modal-actions"><button id="downloadNotes" class="secondary">Download as text</button><button id="closeNotesBottom" class="primary">Done</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
