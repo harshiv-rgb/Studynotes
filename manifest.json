@@ -1,0 +1,10 @@
+{
+  "name": "Study Notes",
+  "short_name": "Study Notes",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f9fd",
+  "theme_color": "#155eef",
+  "description": "Turn your syllabus into clear study notes.",
+  "icons": []
+}
