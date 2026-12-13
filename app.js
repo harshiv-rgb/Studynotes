@@ -11,8 +11,7 @@ import {
 const $ = id => document.getElementById(id);
 const authScreen=$("authScreen"), appScreen=$("app"), authForm=$("authForm");
 let authMode="login", currentUser=null, currentSubject="", currentSubjectId="", currentNoteText="", subjects=[], notes=[];
-const API_ENDPOINT = ""; // Add your secure AI backend URL here after deploying it.
-
+const API_ENDPOINT = "https://study-notes-ai.harshivnadya.workers.dev";
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
 function message(id,msg){$(id).textContent=msg}
 function safeText(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
